@@ -1,0 +1,144 @@
+<% layout("/layouts/boilerplate") %>
+<%- include("./_nav.ejs") %>
+
+  <div class="ns-admin-table-card">
+    <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 class="h5 fw-bold mb-0">Listing Moderation &amp; Management</h2>
+        <small class="text-muted">Showing <%= listings.length %> <%= listings.length === 1 ? "listing" : "listings" %></small>
+      </div>
+
+      <form action="/super-admin/listings" method="GET" class="d-flex flex-wrap align-items-center gap-2">
+        <input
+          type="search"
+          name="search"
+          value="<%= search %>"
+          class="form-control rounded-pill"
+          placeholder="Search title, city, category..."
+          style="min-width: 220px;"
+        />
+        <select name="status" class="form-select rounded-pill" style="width: auto;">
+          <option value="all" <%= statusFilter === "all" ? "selected" : "" %>>All Status</option>
+          <option value="approved" <%= statusFilter === "approved" ? "selected" : "" %>>Approved</option>
+          <option value="pending" <%= statusFilter === "pending" ? "selected" : "" %>>Pending</option>
+          <option value="rejected" <%= statusFilter === "rejected" ? "selected" : "" %>>Rejected</option>
+        </select>
+        <button type="submit" class="btn ns-btn-purple rounded-pill px-3">
+          <i class="fa-solid fa-magnifying-glass me-1"></i>Search
+        </button>
+        <% if (search || statusFilter !== "all") { %>
+          <a href="/super-admin/listings" class="btn btn-light rounded-pill px-3">Reset</a>
+        <% } %>
+      </form>
+    </div>
+
+    <% if (listings.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table ns-admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Location</th>
+              <th>Owner</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (let listing of listings) { %>
+              <%
+                const thumbUrl =
+                  typeof listing.image === "string"
+                    ? listing.image
+                    : listing.image?.url || "https://img.freepik.com/free-photo/beautiful_1203-2633.jpg";
+                const currentStatus = listing.status || "approved";
+              %>
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <img src="<%= thumbUrl %>" alt="<%= listing.title %>" class="ns-admin-thumb" />
+                    <div>
+                      <a href="/listings/<%= listing._id %>" class="fw-semibold text-dark text-decoration-none">
+                        <%= listing.title %>
+                      </a>
+                      <div>
+                        <span class="badge rounded-pill mt-1" style="background-color: #f3e8ff; color: #6d28d9;">
+                          <%= listing.category %>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="fw-medium"><%= listing.location %></div>
+                  <small class="text-muted"><%= listing.country %></small>
+                </td>
+                <td>
+                  <div class="fw-medium"><%= listing.owner ? listing.owner.username : "Unknown" %></div>
+                  <% if (listing.owner?.email) { %>
+                    <small class="text-muted"><%= listing.owner.email %></small>
+                  <% } %>
+                </td>
+                <td class="fw-bold" style="color: #6d28d9;">
+                  &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %>
+                </td>
+                <td>
+                  <% if (currentStatus === "approved") { %>
+                    <span class="badge rounded-pill bg-success-subtle text-success">Approved</span>
+                  <% } else if (currentStatus === "pending") { %>
+                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Pending</span>
+                  <% } else { %>
+                    <span class="badge rounded-pill bg-danger-subtle text-danger">Rejected</span>
+                  <% } %>
+                </td>
+                <td>
+                  <div class="ns-action-group justify-content-end">
+                    <% if (currentStatus !== "approved") { %>
+                      <form action="/super-admin/listings/<%= listing._id %>/status?_method=PATCH" method="POST" class="d-inline">
+                        <input type="hidden" name="status" value="approved" />
+                        <button type="submit" class="btn btn-sm btn-outline-success rounded-3">
+                          <i class="fa-solid fa-check me-1"></i>Approve
+                        </button>
+                      </form>
+                    <% } %>
+                    <% if (currentStatus !== "rejected") { %>
+                      <form action="/super-admin/listings/<%= listing._id %>/status?_method=PATCH" method="POST" class="d-inline">
+                        <input type="hidden" name="status" value="rejected" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3">
+                          <i class="fa-solid fa-ban me-1"></i>Reject
+                        </button>
+                      </form>
+                    <% } %>
+                    <a href="/listings/<%= listing._id %>/edit" class="ns-btn-edit py-1 px-2">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                      Edit
+                    </a>
+                    <form
+                      action="/listings/<%= listing._id %>?_method=DELETE&redirect=super-admin"
+                      method="POST"
+                      class="d-inline sa-confirm-form"
+                      data-confirm-title="Delete Listing"
+                      data-confirm-message="Permanently delete '<%= listing.title %>' and its reviews?"
+                      data-confirm-btn-class="btn-danger"
+                      data-confirm-btn-text="Delete Listing"
+                    >
+                      <button type="submit" class="ns-btn-delete py-1 px-2">
+                        <i class="fa-solid fa-trash"></i>
+                        Delete
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="text-center py-5 text-muted">No listings matched your filter.</div>
+    <% } %>
+  </div>
+</div>
+
+<%- include("./_confirmModal.ejs") %>

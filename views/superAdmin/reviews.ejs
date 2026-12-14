@@ -1,0 +1,106 @@
+<% layout("/layouts/boilerplate") %>
+<%- include("./_nav.ejs") %>
+
+  <div class="ns-admin-table-card">
+    <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 class="h5 fw-bold mb-0">Review Moderation</h2>
+        <small class="text-muted">Showing <%= reviews.length %> <%= reviews.length === 1 ? "review" : "reviews" %></small>
+      </div>
+
+      <form action="/super-admin/reviews" method="GET" class="d-flex flex-wrap align-items-center gap-2">
+        <input
+          type="search"
+          name="search"
+          value="<%= search %>"
+          class="form-control rounded-pill"
+          placeholder="Search comment, author, property..."
+          style="min-width: 220px;"
+        />
+        <select name="rating" class="form-select rounded-pill" style="width: auto;">
+          <option value="all" <%= ratingFilter === "all" ? "selected" : "" %>>All Ratings</option>
+          <option value="5" <%= ratingFilter === "5" ? "selected" : "" %>>5 Stars</option>
+          <option value="4" <%= ratingFilter === "4" ? "selected" : "" %>>4 Stars</option>
+          <option value="3" <%= ratingFilter === "3" ? "selected" : "" %>>3 Stars</option>
+          <option value="2" <%= ratingFilter === "2" ? "selected" : "" %>>2 Stars</option>
+          <option value="1" <%= ratingFilter === "1" ? "selected" : "" %>>1 Star</option>
+        </select>
+        <button type="submit" class="btn ns-btn-purple rounded-pill px-3">
+          <i class="fa-solid fa-magnifying-glass me-1"></i>Search
+        </button>
+        <% if (search || ratingFilter !== "all") { %>
+          <a href="/super-admin/reviews" class="btn btn-light rounded-pill px-3">Reset</a>
+        <% } %>
+      </form>
+    </div>
+
+    <% if (reviews.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table ns-admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Reviewer</th>
+              <th>Property</th>
+              <th>Rating</th>
+              <th>Comment</th>
+              <th>Date</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (let r of reviews) { %>
+              <tr>
+                <td>
+                  <div class="fw-semibold">@<%= r.author ? r.author.username : "Guest" %></div>
+                  <% if (r.author?.email) { %>
+                    <small class="text-muted"><%= r.author.email %></small>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (r.listing) { %>
+                    <a href="/listings/<%= r.listing._id %>" class="fw-medium text-decoration-none" style="color: #6d28d9;">
+                      <%= r.listing.title %>
+                    </a>
+                  <% } else { %>
+                    <span class="text-muted small">Unlinked listing</span>
+                  <% } %>
+                </td>
+                <td>
+                  <span class="badge rounded-pill" style="background-color: #fef3c7; color: #b45309;">
+                    <i class="fa-solid fa-star me-1"></i><%= r.rating %>/5
+                  </span>
+                </td>
+                <td style="max-width: 340px;">
+                  <span class="text-secondary"><%= r.comment %></span>
+                </td>
+                <td class="text-muted small">
+                  <%= r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" }) : "-" %>
+                </td>
+                <td class="text-end">
+                  <form
+                    action="/super-admin/reviews/<%= r._id %>?_method=DELETE"
+                    method="POST"
+                    class="d-inline sa-confirm-form"
+                    data-confirm-title="Delete Review"
+                    data-confirm-message="Permanently delete this review by '@<%= r.author ? r.author.username : 'Guest' %>'?"
+                    data-confirm-btn-class="btn-danger"
+                    data-confirm-btn-text="Delete Review"
+                  >
+                    <button type="submit" class="ns-btn-delete py-1 px-2">
+                      <i class="fa-solid fa-trash"></i>
+                      Delete
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="text-center py-5 text-muted">No reviews matched your filter.</div>
+    <% } %>
+  </div>
+</div>
+
+<%- include("./_confirmModal.ejs") %>

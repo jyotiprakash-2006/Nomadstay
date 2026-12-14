@@ -26,26 +26,13 @@ const listingSchema = new Schema({
   category: {
     type: String,
     required: true,
-    enum: [
-      "Trending",
-      "Rooms",
-      "Iconic Cities",
-      "Mountains",
-      "Pools",
-      "Castles",
-      "Camping",
-      "Farms",
-      "Arctic",
-      "Domes",
-      "Boats",
-      "Nature",
-      "Beach",
-      "Lakefront",
-      "Cabins",
-      "Glamping",
-      "Luxury",
-      "Villas",
-    ],
+    trim: true,
+  },
+
+  status: {
+    type: String,
+    enum: ["approved", "pending", "rejected"],
+    default: "approved",
   },
 
   reviews: [
@@ -58,6 +45,11 @@ const listingSchema = new Schema({
   owner: {
     type: Schema.Types.ObjectId,
     ref: "User",
+  },
+
+  createdAt: {
+    type: Date,
+    default: Date.now,
   },
 });
 

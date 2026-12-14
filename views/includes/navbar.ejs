@@ -6,9 +6,12 @@
     padding: 0.5rem 1rem;
     border: none;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
   }
 
-  .search-btn:hover {
+  .search-btn:hover,
+  .search-btn:focus {
     background-color: #fe424d;
     color: #fff;
   }
@@ -24,13 +27,25 @@
     width: 280px;
   }
 
-  .search-container {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+  @media (min-width: 992px) {
+    .search-container {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
   }
 
-  @media (max-width: 768px) {
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .search-container {
+      margin: 0 auto;
+    }
+
+    .search-inp {
+      width: 190px;
+    }
+  }
+
+  @media (max-width: 767.98px) {
     .search-container {
       position: static;
       transform: none;
@@ -48,70 +63,80 @@
   }
 </style>
 
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-
-  <div class="container-fluid">
-
-    <a class="navbar-brand" href="/listings">
-      <i class="fa-solid fa-person-walking-luggage"></i>
+<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top ns-navbar">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand ns-brand" href="/listings">
+      <span class="ns-brand-icon">
+        <i class="fa-solid fa-house"></i>
+      </span>
+      <span><%= typeof siteSettings !== "undefined" && siteSettings?.siteName ? siteSettings.siteName : "NomadStay" %></span>
     </a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
+    <button
+      class="navbar-toggler border-0 shadow-none"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarNavAltMarkup"
+      aria-controls="navbarNavAltMarkup"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-
-      <div class="navbar-nav">
-        <a class="nav-link" href="/listings">Explore</a>
-      </div>
-
       <div class="search-container">
-
         <form class="d-flex" role="search" action="/listings" method="GET">
-
-          <input class="form-control me-2 search-inp" type="search" name="search"
-            placeholder="Search your Destination" />
-
+          <input
+            class="form-control me-2 search-inp"
+            type="search"
+            name="search"
+            placeholder="Search your Destination"
+          />
           <button class="btn search-btn" type="submit">
             <i class="fa-solid fa-magnifying-glass"></i>
             Search
           </button>
-
         </form>
-
       </div>
 
-      <div class="navbar-nav ms-auto">
-
+      <div class="navbar-nav ms-auto align-items-md-center gap-1">
         <a class="nav-link" href="/listings/new">
           Airbnb your home
         </a>
 
+        <% if (currUser && currUser.role === "superadmin") { %>
+          <a class="nav-link ns-nav-admin-link" href="/super-admin">
+            <i class="fa-solid fa-crown"></i>
+            Super Admin
+          </a>
+        <% } else if (currUser && currUser.role === "admin") { %>
+          <a class="nav-link ns-nav-admin-link" href="/admin">
+            <i class="fa-solid fa-shield-halved"></i>
+            Admin Dashboard
+          </a>
+        <% } %>
+
         <% if (!currUser) { %>
-
-          <a class="nav-link" href="/signup">
-            <b>Sign up</b>
+          <a class="nav-link ns-nav-signup-btn" href="/signup">
+            Sign up
           </a>
-
-          <a class="nav-link" href="/login">
-            <b>Log in</b>
+          <a class="btn ns-nav-login-btn" href="/login">
+            Log in
           </a>
+        <% } %>
 
+        <% if (currUser) { %>
+          <% if (currUser.role !== "admin") { %>
+            <span class="nav-link text-muted small d-none d-lg-inline">
+              <i class="fa-regular fa-circle-user me-1" style="color: #6d28d9;"></i><%= currUser.username %>
+            </span>
           <% } %>
-
-            <% if (currUser) { %>
-
-              <a class="nav-link" href="/logout">
-                <b>Log out</b>
-              </a>
-
-              <% } %>
-
+          <a class="nav-link ns-nav-signup-btn" href="/logout">
+            Log out
+          </a>
+        <% } %>
       </div>
-
     </div>
-
   </div>
-
 </nav>

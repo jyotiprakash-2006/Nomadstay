@@ -1,0 +1,61 @@
+<div class="modal fade" id="saConfirmModal" tabindex="-1" aria-labelledby="saConfirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="saConfirmTitle">Confirm Action</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-secondary" id="saConfirmBody">
+        Are you sure you want to proceed?
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger rounded-3 px-3" id="saConfirmSubmitBtn">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const modalEl = document.getElementById("saConfirmModal");
+    const titleEl = document.getElementById("saConfirmTitle");
+    const bodyEl = document.getElementById("saConfirmBody");
+    const confirmBtn = document.getElementById("saConfirmSubmitBtn");
+    let pendingForm = null;
+
+    document.querySelectorAll(".sa-confirm-form").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        if (form.dataset.confirmed === "true") return;
+        e.preventDefault();
+        const title = form.dataset.confirmTitle || "Confirm Action";
+        const msg = form.dataset.confirmMessage || "Are you sure you want to continue?";
+        const btnStyle = form.dataset.confirmBtnClass || "btn-danger";
+        const btnLabel = form.dataset.confirmBtnText || "Confirm";
+
+        if (window.bootstrap && modalEl) {
+          pendingForm = form;
+          titleEl.textContent = title;
+          bodyEl.textContent = msg;
+          confirmBtn.className = `btn ${btnStyle} rounded-3 px-3`;
+          confirmBtn.textContent = btnLabel;
+          window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        } else if (window.confirm(msg)) {
+          form.dataset.confirmed = "true";
+          form.submit();
+        }
+      });
+    });
+
+    if (confirmBtn) {
+      confirmBtn.addEventListener("click", () => {
+        if (pendingForm) {
+          pendingForm.dataset.confirmed = "true";
+          pendingForm.submit();
+        }
+      });
+    }
+  })();
+</script>

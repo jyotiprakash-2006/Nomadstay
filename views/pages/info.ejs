@@ -1,0 +1,48 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row justify-content-center my-4">
+  <div class="col-12 col-lg-8">
+    <div class="ns-card p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="ns-stat-icon">
+          <i class="<%= pageIcon %>"></i>
+        </div>
+        <div>
+          <h1 class="h3 fw-bold mb-0"><%= pageTitle %></h1>
+          <small class="text-muted"><%= siteSettings.siteName %> · <%= siteSettings.tagline %></small>
+        </div>
+      </div>
+
+      <p class="text-secondary fs-6" style="line-height: 1.75; white-space: pre-line;"><%= pageBody %></p>
+
+      <% if (typeof showContact !== "undefined" && showContact) { %>
+        <div class="row g-3 mt-3 pt-3 border-top">
+          <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3 bg-light">
+              <div class="small text-muted fw-semibold">Email</div>
+              <div class="fw-semibold text-break"><%= siteSettings.contactEmail %></div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3 bg-light">
+              <div class="small text-muted fw-semibold">Phone</div>
+              <div class="fw-semibold"><%= siteSettings.contactPhone %></div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3 bg-light">
+              <div class="small text-muted fw-semibold">Address</div>
+              <div class="fw-semibold"><%= siteSettings.contactAddress %></div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="mt-4">
+        <a href="/listings" class="btn ns-btn-purple-outline">
+          <i class="fa-solid fa-arrow-left me-1"></i>Back to Stays
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

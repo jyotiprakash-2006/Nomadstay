@@ -1,0 +1,187 @@
+<% layout("/layouts/boilerplate") %>
+<%- include("./_nav.ejs") %>
+
+  <div class="ns-admin-table-card">
+    <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 class="h5 fw-bold mb-0">User &amp; Role Management</h2>
+        <small class="text-muted">Showing <%= users.length %> <%= users.length === 1 ? "account" : "accounts" %></small>
+      </div>
+
+      <form action="/super-admin/users" method="GET" class="d-flex flex-wrap align-items-center gap-2">
+        <input
+          type="search"
+          name="search"
+          value="<%= search %>"
+          class="form-control rounded-pill"
+          placeholder="Search username or email..."
+          style="min-width: 220px;"
+        />
+        <select name="role" class="form-select rounded-pill" style="width: auto;">
+          <option value="all" <%= roleFilter === "all" ? "selected" : "" %>>All Roles</option>
+          <option value="user" <%= roleFilter === "user" ? "selected" : "" %>>Users</option>
+          <option value="admin" <%= roleFilter === "admin" ? "selected" : "" %>>Admins</option>
+          <option value="superadmin" <%= roleFilter === "superadmin" ? "selected" : "" %>>Super Admins</option>
+        </select>
+        <select name="status" class="form-select rounded-pill" style="width: auto;">
+          <option value="all" <%= statusFilter === "all" ? "selected" : "" %>>All Status</option>
+          <option value="active" <%= statusFilter === "active" ? "selected" : "" %>>Active</option>
+          <option value="blocked" <%= statusFilter === "blocked" ? "selected" : "" %>>Blocked</option>
+        </select>
+        <button type="submit" class="btn ns-btn-purple rounded-pill px-3">
+          <i class="fa-solid fa-filter me-1"></i>Filter
+        </button>
+        <% if (search || roleFilter !== "all" || statusFilter !== "all") { %>
+          <a href="/super-admin/users" class="btn btn-light rounded-pill px-3">Reset</a>
+        <% } %>
+      </form>
+    </div>
+
+    <% if (users.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table ns-admin-table mb-0">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Listings</th>
+              <th>Joined</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (let u of users) { %>
+              <%
+                const isSelf = currUser && u._id.toString() === currUser._id.toString();
+                const isProtectedLastSuperAdmin = u.role === "superadmin" && superAdminCount <= 1;
+              %>
+              <tr>
+                <td>
+                  <div class="fw-semibold">
+                    <%= u.username %>
+                    <% if (isSelf) { %>
+                      <span class="badge bg-light text-dark border ms-1">You</span>
+                    <% } %>
+                  </div>
+                  <small class="text-muted"><%= u.email %></small>
+                </td>
+                <td>
+                  <% if (u.role === "superadmin") { %>
+                    <span class="badge rounded-pill px-3 py-1" style="background-color: #ede9fe; color: #5b21b6;">Super Admin</span>
+                  <% } else if (u.role === "admin") { %>
+                    <span class="badge rounded-pill px-3 py-1 bg-primary-subtle text-primary">Admin</span>
+                  <% } else { %>
+                    <span class="badge rounded-pill px-3 py-1 bg-light text-secondary border">User</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (u.isBlocked) { %>
+                    <span class="badge rounded-pill bg-danger-subtle text-danger">Blocked</span>
+                  <% } else { %>
+                    <span class="badge rounded-pill bg-success-subtle text-success">Active</span>
+                  <% } %>
+                </td>
+                <td><span class="fw-medium"><%= u.listingCount %></span></td>
+                <td class="text-muted small">
+                  <%= new Date(u.joinedAt).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" }) %>
+                </td>
+                <td>
+                  <div class="ns-action-group justify-content-end">
+                    <% if (u.role === "user") { %>
+                      <form
+                        action="/super-admin/users/<%= u._id %>/role?_method=PATCH"
+                        method="POST"
+                        class="d-inline sa-confirm-form"
+                        data-confirm-title="Promote to Admin"
+                        data-confirm-message="Promote '<%= u.username %>' to Admin?"
+                        data-confirm-btn-class="btn-primary"
+                        data-confirm-btn-text="Promote"
+                      >
+                        <input type="hidden" name="role" value="admin" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-3">
+                          <i class="fa-solid fa-arrow-up me-1"></i>Promote Admin
+                        </button>
+                      </form>
+                    <% } else if (u.role === "admin") { %>
+                      <form
+                        action="/super-admin/users/<%= u._id %>/role?_method=PATCH"
+                        method="POST"
+                        class="d-inline sa-confirm-form"
+                        data-confirm-title="Demote Admin"
+                        data-confirm-message="Demote '<%= u.username %>' back to regular User?"
+                        data-confirm-btn-class="btn-warning"
+                        data-confirm-btn-text="Demote"
+                      >
+                        <input type="hidden" name="role" value="user" />
+                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark rounded-3">
+                          <i class="fa-solid fa-arrow-down me-1"></i>Demote
+                        </button>
+                      </form>
+                    <% } else if (u.role === "superadmin" && !isSelf && !isProtectedLastSuperAdmin) { %>
+                      <form
+                        action="/super-admin/users/<%= u._id %>/role?_method=PATCH"
+                        method="POST"
+                        class="d-inline sa-confirm-form"
+                        data-confirm-title="Demote Super Admin"
+                        data-confirm-message="Demote '<%= u.username %>' from Super Admin to Admin?"
+                        data-confirm-btn-class="btn-warning"
+                        data-confirm-btn-text="Demote"
+                      >
+                        <input type="hidden" name="role" value="admin" />
+                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark rounded-3">
+                          <i class="fa-solid fa-arrow-down me-1"></i>Demote
+                        </button>
+                      </form>
+                    <% } %>
+
+                    <% if (!isSelf && !isProtectedLastSuperAdmin) { %>
+                      <form
+                        action="/super-admin/users/<%= u._id %>/block?_method=PATCH"
+                        method="POST"
+                        class="d-inline sa-confirm-form"
+                        data-confirm-title="<%= u.isBlocked ? 'Unblock User' : 'Block User' %>"
+                        data-confirm-message="<%= u.isBlocked ? `Allow '${u.username}' to log in again?` : `Block '${u.username}' from logging in?` %>"
+                        data-confirm-btn-class="<%= u.isBlocked ? 'btn-success' : 'btn-dark' %>"
+                        data-confirm-btn-text="<%= u.isBlocked ? 'Unblock' : 'Block' %>"
+                      >
+                        <button
+                          type="submit"
+                          class="btn btn-sm <%= u.isBlocked ? 'btn-outline-success' : 'btn-outline-secondary' %> rounded-3"
+                        >
+                          <i class="fa-solid <%= u.isBlocked ? 'fa-unlock' : 'fa-ban' %> me-1"></i>
+                          <%= u.isBlocked ? "Unblock" : "Block" %>
+                        </button>
+                      </form>
+
+                      <form
+                        action="/super-admin/users/<%= u._id %>?_method=DELETE"
+                        method="POST"
+                        class="d-inline sa-confirm-form"
+                        data-confirm-title="Delete User"
+                        data-confirm-message="Permanently delete '<%= u.username %>' along with their <%= u.listingCount %> listing(s) and reviews?"
+                        data-confirm-btn-class="btn-danger"
+                        data-confirm-btn-text="Delete User"
+                      >
+                        <button type="submit" class="ns-btn-delete py-1 px-2">
+                          <i class="fa-solid fa-trash"></i>
+                          Delete
+                        </button>
+                      </form>
+                    <% } else { %>
+                      <span class="text-muted small fst-italic">Protected</span>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="text-center py-5 text-muted">No users matched your search criteria.</div>
+    <% } %>
+  </div>
+</div>
+
+<%- include("./_confirmModal.ejs") %>

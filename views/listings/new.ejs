@@ -36,26 +36,10 @@
             </button>
 
             <div class="category-options" id="categoryOptions">
-
-              <div class="category-option" data-value="Trending">Trending</div>
-              <div class="category-option" data-value="Rooms">Rooms</div>
-              <div class="category-option" data-value="Iconic Cities">Iconic Cities</div>
-              <div class="category-option" data-value="Mountains">Mountains</div>
-              <div class="category-option" data-value="Pools">Pools</div>
-              <div class="category-option" data-value="Castles">Castles</div>
-              <div class="category-option" data-value="Camping">Camping</div>
-              <div class="category-option" data-value="Farms">Farms</div>
-              <div class="category-option" data-value="Arctic">Arctic</div>
-              <div class="category-option" data-value="Domes">Domes</div>
-              <div class="category-option" data-value="Boats">Boats</div>
-              <div class="category-option" data-value="Nature">Nature</div>
-              <div class="category-option" data-value="Beach">Beach</div>
-              <div class="category-option" data-value="Lakefront">Lakefront</div>
-              <div class="category-option" data-value="Cabins">Cabins</div>
-              <div class="category-option" data-value="Glamping">Glamping</div>
-              <div class="category-option" data-value="Luxury">Luxury</div>
-              <div class="category-option" data-value="Villas">Villas</div>
-
+              <% const catList = (typeof categories !== "undefined" && categories.length) ? categories : (typeof activeCategories !== "undefined" ? activeCategories : []); %>
+              <% for (let cat of catList) { %>
+                <div class="category-option" data-value="<%= cat.name %>"><%= cat.name %></div>
+              <% } %>
             </div>
 
             <input type="hidden" name="listing[category]" id="category" required>
@@ -91,8 +75,8 @@
           <div class="invalid-feedback">Location should be valid</div>
         </div>
 
-        <button class="btn btn-dark add-btn">
-          Add
+        <button class="btn ns-btn-purple add-btn">
+          <i class="fa-solid fa-plus me-1"></i>Add Listing
         </button>
 
         <br><br>

@@ -5,12 +5,19 @@
       <i class="fa-brands fa-square-instagram"></i>
       <i class="fa-brands fa-linkedin"></i>
     </div>
-    <div class="f-info-brands"> &copy; NomadStay Private Limited</div>
+    <div class="f-info-brands">
+      <%= typeof siteSettings !== "undefined" && siteSettings?.footerText ? siteSettings.footerText : "© NomadStay Private Limited" %>
+    </div>
     <div class="f-info-links">
-      <a href="/privacy">privacy</a>
+      <a href="/listings">Explore</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>
     </div>
-  </div>
-
+    <% if (typeof siteSettings !== "undefined" && (siteSettings?.contactEmail || siteSettings?.contactPhone)) { %>
+      <div class="w-100 small text-muted">
+        <%= siteSettings.contactEmail %><% if (siteSettings.contactPhone) { %> · <%= siteSettings.contactPhone %><% } %>
+      </div>
+    <% } %>
   </div>
 </footer>

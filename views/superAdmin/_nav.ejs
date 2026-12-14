@@ -1,0 +1,68 @@
+<div class="ns-admin-container">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <span class="ns-category-badge mb-2">
+        <i class="fa-solid fa-crown"></i>
+        Super Admin Control Center
+      </span>
+      <h1 class="h3 fw-bold mb-1">NomadStay Super Admin</h1>
+      <p class="text-muted mb-0">
+        Full platform control across users, properties, reviews, categories, and site content.
+      </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a href="/listings" class="btn ns-btn-purple-outline">
+        <i class="fa-solid fa-globe me-1"></i>View Site
+      </a>
+      <a href="/listings/new" class="btn ns-btn-purple">
+        <i class="fa-solid fa-plus me-1"></i>Create Listing
+      </a>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="ns-card p-2 mb-4">
+    <ul class="nav nav-pills flex-wrap gap-2">
+      <li class="nav-item">
+        <a
+          class="nav-link rounded-3 fw-semibold <%= activeTab === 'overview' ? 'active ns-sa-tab-active' : 'text-dark' %>"
+          href="/super-admin"
+        >
+          <i class="fa-solid fa-chart-line me-1"></i>Analytics
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link rounded-3 fw-semibold <%= activeTab === 'users' ? 'active ns-sa-tab-active' : 'text-dark' %>"
+          href="/super-admin/users"
+        >
+          <i class="fa-solid fa-users-gear me-1"></i>Users &amp; Admins
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link rounded-3 fw-semibold <%= activeTab === 'listings' ? 'active ns-sa-tab-active' : 'text-dark' %>"
+          href="/super-admin/listings"
+        >
+          <i class="fa-solid fa-house-circle-check me-1"></i>Listings
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link rounded-3 fw-semibold <%= activeTab === 'reviews' ? 'active ns-sa-tab-active' : 'text-dark' %>"
+          href="/super-admin/reviews"
+        >
+          <i class="fa-solid fa-comments me-1"></i>Reviews
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link rounded-3 fw-semibold <%= activeTab === 'website' ? 'active ns-sa-tab-active' : 'text-dark' %>"
+          href="/super-admin/website"
+        >
+          <i class="fa-solid fa-sliders me-1"></i>Website &amp; Categories
+        </a>
+      </li>
+    </ul>
+  </div>

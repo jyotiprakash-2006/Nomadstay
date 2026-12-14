@@ -1,13 +1,13 @@
-<%if(success && success.length){%>
-  <div class="alert alert-success alert-dismissible fade show col-6 offset-3" role="alert" >
-    <%= success %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="close"></button>
+<% if (success && success.length) { %>
+  <div class="alert alert-success alert-dismissible fade show col-11 col-md-8 col-lg-6 mx-auto mt-3 shadow-sm rounded-3" role="alert">
+    <i class="fa-solid fa-circle-check me-2"></i><%= success %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
-  <%}%>
+<% } %>
 
-  <%if(error && error.length){%>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert" col-6 offset-3>
-      <%= error %>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="close"></button>
-    </div>
-    <%}%>
+<% if (error && error.length) { %>
+  <div class="alert alert-danger alert-dismissible fade show col-11 col-md-8 col-lg-6 mx-auto mt-3 shadow-sm rounded-3" role="alert">
+    <i class="fa-solid fa-circle-exclamation me-2"></i><%= error %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>

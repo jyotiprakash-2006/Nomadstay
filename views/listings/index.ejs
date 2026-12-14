@@ -1,5 +1,13 @@
 <% layout("/layouts/boilerplate") %>
 
+  <% if (typeof siteSettings !== "undefined" && siteSettings?.announcementBanner) { %>
+    <div class="alert border-0 rounded-3 mt-3 mb-0 d-flex align-items-center justify-content-center gap-2 shadow-sm"
+      style="background-color: #f3e8ff; color: #5b21b6;">
+      <i class="fa-solid fa-bullhorn"></i>
+      <span class="fw-semibold"><%= siteSettings.announcementBanner %></span>
+    </div>
+  <% } %>
+
   <div class="filters-container">
 
     <div class="filter-wrapper">
@@ -9,97 +17,14 @@
       </button>
 
       <div id="filters">
-
-        <a href="/listings?category=Trending" class="filter">
-          <div><i class="fa-solid fa-fire"></i></div>
-          <p>Trending</p>
-        </a>
-
-        <a href="/listings?category=Rooms" class="filter">
-          <div><i class="fa-solid fa-bed"></i></div>
-          <p>Rooms</p>
-        </a>
-
-        <a href="/listings?category=Iconic%20Cities" class="filter">
-          <div><i class="fa-solid fa-city"></i></div>
-          <p>Iconic Cities</p>
-        </a>
-
-        <a href="/listings?category=Mountains" class="filter">
-          <div><i class="fa-solid fa-mountain"></i></div>
-          <p>Mountains</p>
-        </a>
-
-        <a href="/listings?category=Pools" class="filter">
-          <div><i class="fa-solid fa-person-swimming"></i></div>
-          <p>Pools</p>
-        </a>
-
-        <a href="/listings?category=Castles" class="filter">
-          <div><i class="fa-solid fa-chess-rook"></i></div>
-          <p>Castles</p>
-        </a>
-
-        <a href="/listings?category=Camping" class="filter">
-          <div><i class="fa-solid fa-campground"></i></div>
-          <p>Camping</p>
-        </a>
-
-        <a href="/listings?category=Farms" class="filter">
-          <div><i class="fa-solid fa-cow"></i></div>
-          <p>Farms</p>
-        </a>
-
-        <a href="/listings?category=Arctic" class="filter">
-          <div><i class="fa-solid fa-snowflake"></i></div>
-          <p>Arctic</p>
-        </a>
-
-        <a href="/listings?category=Domes" class="filter">
-          <div><i class="fa-solid fa-igloo"></i></div>
-          <p>Domes</p>
-        </a>
-
-        <a href="/listings?category=Boats" class="filter">
-          <div><i class="fa-solid fa-ship"></i></div>
-          <p>Boats</p>
-        </a>
-
-        <a href="/listings?category=Nature" class="filter">
-          <div><i class="fa-solid fa-tree"></i></div>
-          <p>Nature</p>
-        </a>
-
-        <a href="/listings?category=Beach" class="filter">
-          <div><i class="fa-solid fa-umbrella-beach"></i></div>
-          <p>Beach</p>
-        </a>
-
-        <a href="/listings?category=Lakefront" class="filter">
-          <div><i class="fa-solid fa-water"></i></div>
-          <p>Lakefront</p>
-        </a>
-
-        <a href="/listings?category=Cabins" class="filter">
-          <div><i class="fa-solid fa-house"></i></div>
-          <p>Cabins</p>
-        </a>
-
-        <a href="/listings?category=Glamping" class="filter">
-          <div><i class="fa-solid fa-tent"></i></div>
-          <p>Glamping</p>
-        </a>
-
-        <a href="/listings?category=Luxury" class="filter">
-          <div><i class="fa-solid fa-hotel"></i></div>
-          <p>Luxury</p>
-        </a>
-
-        <a href="/listings?category=Villas" class="filter">
-          <div><i class="fa-solid fa-house-chimney"></i></div>
-          <p>Villas</p>
-        </a>
-
+        <% if (typeof activeCategories !== "undefined" && activeCategories.length > 0) { %>
+          <% for (let cat of activeCategories) { %>
+            <a href="/listings?category=<%= encodeURIComponent(cat.name) %>" class="filter">
+              <div><i class="<%= cat.icon || 'fa-solid fa-tag' %>"></i></div>
+              <p><%= cat.name %></p>
+            </a>
+          <% } %>
+        <% } %>
       </div>
 
       <button class="scroll-btn right" onclick="scrollFilters(300)">

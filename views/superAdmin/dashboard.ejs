@@ -1,0 +1,196 @@
+<% layout("/layouts/boilerplate") %>
+<%- include("./_nav.ejs") %>
+
+  <!-- Analytics KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="ns-stat-card h-100">
+        <div class="ns-stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <div class="text-muted small fw-semibold">Total Users</div>
+          <div class="h4 fw-bold mb-0"><%= stats.totalUsers %></div>
+          <small class="text-muted"><%= stats.blockedUsers %> blocked</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="ns-stat-card h-100">
+        <div class="ns-stat-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <div>
+          <div class="text-muted small fw-semibold">Total Admins</div>
+          <div class="h4 fw-bold mb-0"><%= stats.totalAllAdmins %></div>
+          <small class="text-muted"><%= stats.totalSuperAdmins %> super · <%= stats.totalAdmins %> admin</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="ns-stat-card h-100">
+        <div class="ns-stat-icon"><i class="fa-solid fa-house-chimney"></i></div>
+        <div>
+          <div class="text-muted small fw-semibold">Total Listings</div>
+          <div class="h4 fw-bold mb-0"><%= stats.totalListings %></div>
+          <small class="text-muted"><%= stats.approvedListings %> approved · <%= stats.pendingListings %> pending</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="ns-stat-card h-100">
+        <div class="ns-stat-icon"><i class="fa-solid fa-star"></i></div>
+        <div>
+          <div class="text-muted small fw-semibold">Total Reviews</div>
+          <div class="h4 fw-bold mb-0"><%= stats.totalReviews %></div>
+          <small class="text-muted"><%= stats.rejectedListings %> rejected listings</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Recent Registrations -->
+    <div class="col-12 col-lg-7">
+      <div class="ns-admin-table-card h-100">
+        <div class="p-3 p-md-4 border-bottom d-flex align-items-center justify-content-between bg-white">
+          <div>
+            <h2 class="h5 fw-bold mb-0">Recent Registrations</h2>
+            <small class="text-muted">Latest accounts joined on NomadStay</small>
+          </div>
+          <a href="/super-admin/users" class="btn btn-sm ns-btn-purple-outline">Manage All</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table ns-admin-table mb-0">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Registered</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (recentUsers.length > 0) { %>
+                <% for (let u of recentUsers) { %>
+                  <tr>
+                    <td>
+                      <div class="fw-semibold"><%= u.username %></div>
+                      <small class="text-muted"><%= u.email %></small>
+                    </td>
+                    <td>
+                      <% if (u.role === "superadmin") { %>
+                        <span class="badge rounded-pill" style="background-color: #ede9fe; color: #5b21b6;">Super Admin</span>
+                      <% } else if (u.role === "admin") { %>
+                        <span class="badge rounded-pill bg-primary-subtle text-primary">Admin</span>
+                      <% } else { %>
+                        <span class="badge rounded-pill bg-light text-secondary border">User</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <% if (u.isBlocked) { %>
+                        <span class="badge rounded-pill bg-danger-subtle text-danger">Blocked</span>
+                      <% } else { %>
+                        <span class="badge rounded-pill bg-success-subtle text-success">Active</span>
+                      <% } %>
+                    </td>
+                    <td class="text-muted small">
+                      <%= new Date(u.joinedAt).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" }) %>
+                    </td>
+                  </tr>
+                <% } %>
+              <% } else { %>
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-4">No registered users yet.</td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Approvals & Recent Reviews -->
+    <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+      <div class="ns-admin-table-card">
+        <div class="p-3 p-md-4 border-bottom d-flex align-items-center justify-content-between bg-white">
+          <div>
+            <h2 class="h5 fw-bold mb-0">Pending Listings</h2>
+            <small class="text-muted"><%= stats.pendingListings %> waiting for approval</small>
+          </div>
+          <a href="/super-admin/listings?status=pending" class="btn btn-sm ns-btn-purple-outline">Review All</a>
+        </div>
+
+        <div class="p-3">
+          <% if (pendingList.length > 0) { %>
+            <div class="d-flex flex-column gap-2">
+              <% for (let item of pendingList) { %>
+                <div class="border rounded-3 p-2 d-flex align-items-center justify-content-between gap-2">
+                  <div class="min-w-0">
+                    <a href="/listings/<%= item._id %>" class="fw-semibold text-dark text-decoration-none d-block text-truncate">
+                      <%= item.title %>
+                    </a>
+                    <small class="text-muted">by <%= item.owner ? item.owner.username : "Host" %></small>
+                  </div>
+                  <div class="d-flex gap-1 flex-shrink-0">
+                    <form action="/super-admin/listings/<%= item._id %>/status?_method=PATCH" method="POST">
+                      <input type="hidden" name="status" value="approved" />
+                      <input type="hidden" name="redirectTo" value="overview" />
+                      <button type="submit" class="btn btn-sm btn-success rounded-3" title="Approve">
+                        <i class="fa-solid fa-check"></i>
+                      </button>
+                    </form>
+                    <form action="/super-admin/listings/<%= item._id %>/status?_method=PATCH" method="POST">
+                      <input type="hidden" name="status" value="rejected" />
+                      <input type="hidden" name="redirectTo" value="overview" />
+                      <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Reject">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          <% } else { %>
+            <p class="text-muted small mb-0 text-center py-3">All listings are reviewed. No pending queue!</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="ns-admin-table-card">
+        <div class="p-3 p-md-4 border-bottom d-flex align-items-center justify-content-between bg-white">
+          <div>
+            <h2 class="h5 fw-bold mb-0">Latest Reviews</h2>
+            <small class="text-muted">Recent guest feedback</small>
+          </div>
+          <a href="/super-admin/reviews" class="btn btn-sm ns-btn-purple-outline">Moderate</a>
+        </div>
+
+        <div class="p-3">
+          <% if (recentReviews.length > 0) { %>
+            <div class="d-flex flex-column gap-2">
+              <% for (let r of recentReviews) { %>
+                <div class="border rounded-3 p-2">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <small class="fw-semibold">@<%= r.author ? r.author.username : "Guest" %></small>
+                    <span class="badge rounded-pill" style="background-color: #fef3c7; color: #b45309;">
+                      <i class="fa-solid fa-star me-1"></i><%= r.rating %>/5
+                    </span>
+                  </div>
+                  <p class="text-muted small mb-1 mt-1 text-truncate"><%= r.comment %></p>
+                  <% if (r.listing) { %>
+                    <a href="/listings/<%= r.listing._id %>" class="small text-decoration-none" style="color: #6d28d9;">
+                      <%= r.listing.title %>
+                    </a>
+                  <% } %>
+                </div>
+              <% } %>
+            </div>
+          <% } else { %>
+            <p class="text-muted small mb-0 text-center py-3">No reviews submitted yet.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

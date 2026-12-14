@@ -1,6 +1,52 @@
- #map {
-    height: 400px;
-    width: 80vh;
-    border-radius: 10px;
-    margin-top: 10px;
+.ns-map-section {
+  max-width: 1120px;
+  margin: 2rem auto 2.5rem;
+}
+
+.ns-map-card {
+  background: #ffffff;
+  border: 1px solid #ede9fe;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(31, 41, 55, 0.06);
+  padding: 1.5rem;
+}
+
+.ns-map-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 1rem;
+}
+
+.ns-map-heading i {
+  color: #6d28d9;
+  font-size: 1.2rem;
+}
+
+#map {
+  height: 480px;
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid #ede9fe;
+  margin-top: 0;
+}
+
+@media (max-width: 991.98px) {
+  #map {
+    height: 380px;
   }
+}
+
+@media (max-width: 575.98px) {
+  .ns-map-card {
+    padding: 1rem;
+  }
+
+  #map {
+    height: 300px;
+    border-radius: 12px;
+  }
+}
